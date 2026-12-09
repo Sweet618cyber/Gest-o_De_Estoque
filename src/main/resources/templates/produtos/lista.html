@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Produtos')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu('produtos')}"></nav>
+<main class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Produtos</h1>
+        <a class="btn btn-primary" th:href="@{/produtos/novo}">Novo produto</a>
+    </div>
+
+    <div th:replace="~{fragmentos :: alertas}"></div>
+
+    <form class="row g-2 mb-3" method="get" th:action="@{/produtos}">
+        <div class="col-md-6">
+            <input class="form-control" type="search" name="busca" th:value="${busca}"
+                   placeholder="Buscar por código, nome ou categoria" aria-label="Buscar">
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" name="status" aria-label="Status">
+                <option value="ativos" th:selected="${status == 'ativos'}">Ativos</option>
+                <option value="inativos" th:selected="${status == 'inativos'}">Inativos</option>
+                <option value="todos" th:selected="${status == 'todos'}">Todos</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button class="btn btn-outline-secondary w-100" type="submit">Filtrar</button>
+        </div>
+    </form>
+
+    <div class="tabela-card table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+            <tr>
+                <th>Código</th>
+                <th>Nome</th>
+                <th>Categoria</th>
+                <th>Un.</th>
+                <th class="text-end">Saldo</th>
+                <th class="text-end">Mínimo</th>
+                <th>Status</th>
+                <th class="text-end">Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${produtos}">
+                <td class="text-nowrap fw-medium" th:text="${p.codigo}"></td>
+                <td th:text="${p.nome}"></td>
+                <td th:text="${p.categoria} ?: '—'"></td>
+                <td th:text="${p.unidade}"></td>
+                <td class="text-num">
+                    <span th:text="${#numbers.formatDecimal(p.saldo, 1, 'POINT', 3, 'COMMA')}"></span>
+                    <span th:if="${p.ativo and p.abaixoDoMinimo}" class="badge text-bg-warning ms-1">Baixo</span>
+                </td>
+                <td class="text-num" th:text="${#numbers.formatDecimal(p.estoqueMinimo, 1, 'POINT', 3, 'COMMA')}"></td>
+                <td>
+                    <span th:if="${p.ativo}" class="badge text-bg-success">Ativo</span>
+                    <span th:unless="${p.ativo}" class="badge text-bg-secondary">Inativo</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" th:href="@{/produtos/{id}/editar(id=${p.id})}">Editar</a>
+                    <form class="d-inline" method="post" th:action="@{/produtos/{id}/status(id=${p.id})}">
+                        <input type="hidden" name="ativo" th:value="${!p.ativo}">
+                        <button class="btn btn-sm" type="submit"
+                                th:classappend="${p.ativo} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                th:text="${p.ativo} ? 'Inativar' : 'Reativar'"></button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(produtos)}">
+                <td colspan="8" class="text-center text-body-secondary py-4">Nenhum produto encontrado.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

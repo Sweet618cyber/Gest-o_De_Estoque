@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Início')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu('inicio')}"></nav>
+<main class="container">
+    <h1 class="h3 mb-4">Gestão de Estoque</h1>
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-3">
+            <a class="card h-100 text-decoration-none" th:href="@{/fornecedores}">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Fornecedores</h2>
+                    <p class="card-text text-body-secondary">Cadastro de quem vende para a empresa.</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <a class="card h-100 text-decoration-none" th:href="@{/produtos}">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Produtos</h2>
+                    <p class="card-text text-body-secondary">Itens controlados no estoque.</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 bg-body-tertiary">
+                <div class="card-body">
+                    <h2 class="h5 card-title text-body-secondary">Compras</h2>
+                    <p class="card-text text-body-secondary">Link de compra e recebimento. Próxima etapa.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 bg-body-tertiary">
+                <div class="card-body">
+                    <h2 class="h5 card-title text-body-secondary">Estoque</h2>
+                    <p class="card-text text-body-secondary">Saldo, custo médio e histórico. Próxima etapa.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

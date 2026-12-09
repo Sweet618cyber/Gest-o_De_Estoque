@@ -1,0 +1,18 @@
+body {
+    background: #f6f7f9;
+}
+
+.tabela-card {
+    background: #fff;
+    border: 1px solid #e3e6ea;
+    border-radius: .5rem;
+}
+
+.tabela-card table {
+    margin-bottom: 0;
+}
+
+.text-num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}

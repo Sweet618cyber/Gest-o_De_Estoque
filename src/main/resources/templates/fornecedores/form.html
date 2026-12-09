@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head(${id} ? 'Editar fornecedor' : 'Novo fornecedor')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu('fornecedores')}"></nav>
+<main class="container" style="max-width: 760px">
+    <h1 class="h3 mb-3" th:text="${id} ? 'Editar fornecedor' : 'Novo fornecedor'">Fornecedor</h1>
+
+    <form class="card card-body" method="post" novalidate
+          th:object="${form}" th:action="${id} ? @{/fornecedores/{id}(id=${id})} : @{/fornecedores}">
+
+        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+            <div th:each="erro : ${#fields.globalErrors()}" th:text="${erro}"></div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-5">
+                <label class="form-label" for="documento">CPF ou CNPJ *</label>
+                <input class="form-control" id="documento" th:field="*{documento}" th:errorclass="is-invalid"
+                       maxlength="18" placeholder="00.000.000/0000-00">
+                <div class="invalid-feedback" th:errors="*{documento}"></div>
+            </div>
+            <div class="col-md-7">
+                <label class="form-label" for="razaoSocial">Razão social *</label>
+                <input class="form-control" id="razaoSocial" th:field="*{razaoSocial}" th:errorclass="is-invalid" maxlength="150">
+                <div class="invalid-feedback" th:errors="*{razaoSocial}"></div>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="nomeFantasia">Nome fantasia</label>
+                <input class="form-control" id="nomeFantasia" th:field="*{nomeFantasia}" th:errorclass="is-invalid" maxlength="150">
+                <div class="invalid-feedback" th:errors="*{nomeFantasia}"></div>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label" for="telefone">Telefone</label>
+                <input class="form-control" id="telefone" th:field="*{telefone}" th:errorclass="is-invalid" maxlength="20">
+                <div class="invalid-feedback" th:errors="*{telefone}"></div>
+            </div>
+            <div class="col-md-7">
+                <label class="form-label" for="email">E-mail</label>
+                <input class="form-control" id="email" type="email" th:field="*{email}" th:errorclass="is-invalid" maxlength="150">
+                <div class="invalid-feedback" th:errors="*{email}"></div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button class="btn btn-primary" type="submit">Salvar</button>
+            <a class="btn btn-outline-secondary" th:href="@{/fornecedores}">Cancelar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
