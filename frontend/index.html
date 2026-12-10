@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque Greca - Painel de Controle</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="app-layout">
+
+    <aside id="menu" data-ativo="inicio"></aside>
+
+    <main class="main-content">
+        <header class="content-header com-espaco">
+            <h1>Visão Geral do Sistema</h1>
+            <p>Escolha uma das áreas abaixo para gerenciar a sua operação.</p>
+        </header>
+
+        <section class="modules-flex-grid">
+            <a href="fornecedores.html" class="app-card">
+                <div class="card-icon-wrapper bg-azul"><i data-lucide="building-2"></i></div>
+                <div class="card-content">
+                    <h3>Fornecedores</h3>
+                    <p>Cadastro de quem vende para a empresa e seus contatos.</p>
+                </div>
+                <i data-lucide="chevron-right" class="arrow-icon"></i>
+            </a>
+
+            <a href="produtos.html" class="app-card">
+                <div class="card-icon-wrapper bg-roxo"><i data-lucide="package"></i></div>
+                <div class="card-content">
+                    <h3>Produtos</h3>
+                    <p>Itens controlados no estoque, unidades e níveis mínimos.</p>
+                </div>
+                <i data-lucide="chevron-right" class="arrow-icon"></i>
+            </a>
+
+            <div class="app-card em-breve">
+                <div class="card-icon-wrapper bg-laranja"><i data-lucide="shopping-cart"></i></div>
+                <div class="card-content">
+                    <h3>Compras</h3>
+                    <p>Link de compra e recebimento das mercadorias. Em breve.</p>
+                </div>
+            </div>
+
+            <div class="app-card em-breve">
+                <div class="card-icon-wrapper bg-verde"><i data-lucide="box"></i></div>
+                <div class="card-content">
+                    <h3>Estoque</h3>
+                    <p>Saldo, custo médio e histórico de movimentações. Em breve.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script type="module">
+        import { atualizarIcones, montarMenu } from "./js/ui.js";
+        montarMenu();
+        atualizarIcones();
+    </script>
+</body>
+</html>

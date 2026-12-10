@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque Greca - Gestão de Fornecedores</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="app-layout">
+
+    <aside id="menu" data-ativo="fornecedores"></aside>
+
+    <main class="main-content">
+
+        <div class="header-actions">
+            <header class="content-header">
+                <h1>Gestão de Fornecedores</h1>
+                <p>Gerencie os fornecedores cadastrados e os seus dados de contato.</p>
+            </header>
+            <button type="button" class="btn-primary-action" id="btn-novo">
+                <i data-lucide="plus"></i>
+                <span>Novo Fornecedor</span>
+            </button>
+        </div>
+
+        <!-- Busca e filtro -->
+        <div class="toolbar-card">
+            <div class="search-container input-wrapper">
+                <i data-lucide="search" class="input-icon"></i>
+                <input type="search" id="busca" placeholder="Buscar por razão social, nome fantasia ou CPF/CNPJ..."
+                       aria-label="Buscar">
+            </div>
+            <div class="filtro-status input-wrapper">
+                <i data-lucide="filter" class="input-icon"></i>
+                <select id="status" aria-label="Status">
+                    <option value="ativos">Ativos</option>
+                    <option value="inativos">Inativos</option>
+                    <option value="todos">Todos</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Fornecedor</th>
+                        <th>CPF/CNPJ</th>
+                        <th>Telefone</th>
+                        <th>Status</th>
+                        <th>Cadastrado em</th>
+                        <th class="acoes">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="linhas">
+                    <tr><td colspan="6" class="tabela-vazia">Carregando…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modal de cadastro / edição -->
+    <div id="modal" class="modal-overlay" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+            <div class="modal-header">
+                <h2 id="modal-titulo">Novo Fornecedor</h2>
+                <button type="button" class="btn-icon" title="Fechar" data-fechar>
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <div id="modal-erro" class="modal-erro" hidden></div>
+
+            <form id="formulario" novalidate>
+                <div class="form-group">
+                    <label for="documento">CPF ou CNPJ <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <i data-lucide="file-text" class="input-icon"></i>
+                        <input type="text" id="documento" name="documento" maxlength="18" placeholder="00.000.000/0000-00">
+                    </div>
+                    <div class="campo-erro"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="razaoSocial">Razão social <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <i data-lucide="building-2" class="input-icon"></i>
+                        <input type="text" id="razaoSocial" name="razaoSocial" maxlength="150" placeholder="Nome registrado da empresa">
+                    </div>
+                    <div class="campo-erro"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="nomeFantasia">Nome fantasia</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="store" class="input-icon"></i>
+                        <input type="text" id="nomeFantasia" name="nomeFantasia" maxlength="150" placeholder="Como a empresa é conhecida">
+                    </div>
+                    <div class="campo-erro"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="telefone">Telefone</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="phone" class="input-icon"></i>
+                            <input type="text" id="telefone" name="telefone" maxlength="20" placeholder="(00) 0000-0000">
+                        </div>
+                        <div class="campo-erro"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">E-mail</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="mail" class="input-icon"></i>
+                            <input type="email" id="email" name="email" maxlength="150" placeholder="contato@fornecedor.com.br">
+                        </div>
+                        <div class="campo-erro"></div>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary-action" data-fechar>Cancelar</button>
+                    <button type="submit" class="btn-primary-action">
+                        <i data-lucide="check"></i>
+                        <span>Salvar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="js/fornecedores.js"></script>
+</body>
+</html>

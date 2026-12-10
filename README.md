@@ -2,44 +2,34 @@
 
 Sistema de gestão de estoque: fornecedores, produtos, compras (link) e estoque.
 
-Java 21 · Spring Boot 4 · Spring Data JPA · Thymeleaf · Flyway · H2 (desenvolvimento) / PostgreSQL.
-
-## Rodar
-
-Na pasta `backend`:
-
-```powershell
-.\mvnw.cmd spring-boot:run
+```
+backend/    API REST em Java 21 + Spring Boot (porta 8080)
+frontend/   Telas em HTML + JavaScript puro (porta 5500)
 ```
 
-Abra http://localhost:8080. Não precisa instalar o Maven: o `mvnw.cmd` baixa sozinho na primeira vez.
+## Como rodar
 
-Por padrão os dados ficam num banco H2 em `backend/data/`. Para ver as tabelas, use
-http://localhost:8080/h2-console (URL `jdbc:h2:file:./data/estoque`, usuário `sa`, sem senha).
+São dois programas, cada um no seu terminal.
 
-### Usar o PostgreSQL
-
-1. Crie o banco: `CREATE DATABASE estoque;`
-2. Defina as variáveis `DB_URL` (opcional), `DB_USER` e `DB_PASSWORD`.
-3. Rode com o perfil `postgres`:
+**1. Backend (API)**: na pasta `backend`:
 
 ```powershell
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=postgres"
 ```
 
-## Testes
+Precisa das variáveis `DB_USER` e `DB_PASSWORD` do PostgreSQL. Sem o perfil `postgres`, usa um banco H2 local
+(veja [backend/README.md](backend/README.md)).
+
+**2. Frontend (telas)**: na pasta `frontend`:
 
 ```powershell
-.\mvnw.cmd test
+node servidor.js
 ```
 
-## Organização
+Abra http://localhost:5500.
 
-Pacotes por funcionalidade em `src/main/java/com/greca/estoque`:
+## Como as partes conversam
 
-- `fornecedor/`: cadastro de fornecedores (CPF/CNPJ único e válido, inclusive CNPJ alfanumérico)
-- `produto/`: cadastro de produtos (código único e não editável; saldo e custo médio só mudam pelo estoque)
-- `shared/`: validação de documentos, erros de regra de negócio e utilitários das telas
-
-As tabelas são criadas pelos scripts em `src/main/resources/db/migration` (Flyway).
-Nenhum cadastro é excluído: fornecedores e produtos são **inativados**, para preservar o histórico.
+O frontend chama a API em `http://localhost:8080/api` (configurado em `frontend/js/config.js`).
+O backend só aceita chamadas dos endereços listados em `app.cors.origens`
+(`backend/src/main/resources/application.properties`). Se mudar a porta do frontend, atualize os dois.

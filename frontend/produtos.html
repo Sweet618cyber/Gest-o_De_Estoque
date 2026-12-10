@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque Greca - Gestão de Produtos</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="app-layout">
+
+    <aside id="menu" data-ativo="produtos"></aside>
+
+    <main class="main-content">
+
+        <div class="header-actions">
+            <header class="content-header">
+                <h1>Gestão de Produtos</h1>
+                <p>Cadastre os itens controlados no estoque e acompanhe os níveis mínimos.</p>
+            </header>
+            <button type="button" class="btn-primary-action" id="btn-novo">
+                <i data-lucide="plus"></i>
+                <span>Novo Produto</span>
+            </button>
+        </div>
+
+        <!-- Busca e filtro -->
+        <div class="toolbar-card">
+            <div class="search-container input-wrapper">
+                <i data-lucide="search" class="input-icon"></i>
+                <input type="search" id="busca" placeholder="Buscar por código, nome ou categoria..." aria-label="Buscar">
+            </div>
+            <div class="filtro-status input-wrapper">
+                <i data-lucide="filter" class="input-icon"></i>
+                <select id="status" aria-label="Status">
+                    <option value="ativos">Ativos</option>
+                    <option value="inativos">Inativos</option>
+                    <option value="todos">Todos</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Categoria</th>
+                        <th>Unidade</th>
+                        <th class="num">Saldo</th>
+                        <th class="num">Mínimo</th>
+                        <th>Situação</th>
+                        <th class="acoes">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="linhas">
+                    <tr><td colspan="7" class="tabela-vazia">Carregando…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modal de cadastro / edição -->
+    <div id="modal" class="modal-overlay" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+            <div class="modal-header">
+                <h2 id="modal-titulo">Novo Produto</h2>
+                <button type="button" class="btn-icon" title="Fechar" data-fechar>
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <div id="modal-erro" class="modal-erro" hidden></div>
+
+            <form id="formulario" novalidate>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="codigo">Código <span class="required">*</span></label>
+                        <div class="input-wrapper">
+                            <i data-lucide="hash" class="input-icon"></i>
+                            <input type="text" id="codigo" name="codigo" maxlength="30" placeholder="Ex.: PAR-001">
+                        </div>
+                        <div class="campo-erro"></div>
+                        <div id="aviso-codigo" class="form-hint" hidden>O código não pode ser alterado.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="unidade">Unidade <span class="required">*</span></label>
+                        <div class="input-wrapper">
+                            <i data-lucide="ruler" class="input-icon"></i>
+                            <select id="unidade" name="unidade">
+                                <option value="">Selecione…</option>
+                            </select>
+                        </div>
+                        <div class="campo-erro"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="nome">Nome <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <i data-lucide="package" class="input-icon"></i>
+                        <input type="text" id="nome" name="nome" maxlength="150" placeholder="Descrição do produto">
+                    </div>
+                    <div class="campo-erro"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="categoria">Categoria</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="tag" class="input-icon"></i>
+                            <input type="text" id="categoria" name="categoria" maxlength="60" list="lista-categorias"
+                                   placeholder="Ex.: Fixação">
+                            <datalist id="lista-categorias"></datalist>
+                        </div>
+                        <div class="campo-erro"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="estoqueMinimo">Estoque mínimo <span class="required">*</span></label>
+                        <div class="input-wrapper">
+                            <i data-lucide="alert-triangle" class="input-icon"></i>
+                            <input type="number" id="estoqueMinimo" name="estoqueMinimo" min="0" step="0.001" value="0">
+                        </div>
+                        <div class="campo-erro"></div>
+                        <div class="form-hint">Abaixo disso, o produto aparece como "Baixo".</div>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary-action" data-fechar>Cancelar</button>
+                    <button type="submit" class="btn-primary-action">
+                        <i data-lucide="check"></i>
+                        <span>Salvar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="js/produtos.js"></script>
+</body>
+</html>
