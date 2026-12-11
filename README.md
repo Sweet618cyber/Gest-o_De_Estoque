@@ -1,6 +1,6 @@
 # Estoque Greca
 
-Sistema de gestão de estoque: fornecedores, produtos, compras (link) e estoque.
+Sistema de gestão de estoque: cadastro dos produtos com o link de compra de cada um, e o estoque (tudo contado em unidades).
 
 ```
 backend/    API REST em Java 21 + Spring Boot (porta 8080)

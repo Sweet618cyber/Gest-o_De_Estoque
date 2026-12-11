@@ -5,11 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Estoque Greca - Painel de Controle</title>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="icon" type="image/jpeg" href="img/logo-greca.jpg">
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="app-layout">
 
     <aside id="menu" data-ativo="inicio"></aside>
+    <script>
+        // Aberto direto do arquivo (file://) o navegador não roda os módulos: sem menu, ícones e dados.
+        if (location.protocol === "file:") {
+            document.addEventListener("DOMContentLoaded", () => document.body.insertAdjacentHTML("afterbegin",
+                "<div class=\"aviso-arquivo\">Esta página foi aberta direto do arquivo e por isso fica sem menu e sem dados. " +
+                "Rode <code>node frontend/servidor.js</code> e abra <a href=\"http://localhost:5500\">http://localhost:5500</a>.</div>"));
+        }
+    </script>
 
     <main class="main-content">
         <header class="content-header com-espaco">
@@ -18,39 +27,41 @@
         </header>
 
         <section class="modules-flex-grid">
-            <a href="fornecedores.html" class="app-card">
-                <div class="card-icon-wrapper bg-azul"><i data-lucide="building-2"></i></div>
+            <a href="links.html" class="app-card" data-so-admin>
+                <div class="card-icon-wrapper bg-azul"><i data-lucide="link"></i></div>
                 <div class="card-content">
-                    <h3>Fornecedores</h3>
-                    <p>Cadastro de quem vende para a empresa e seus contatos.</p>
+                    <h3>Links de Compra</h3>
+                    <p>link de cada produto para compra</p>
                 </div>
                 <i data-lucide="chevron-right" class="arrow-icon"></i>
             </a>
 
-            <a href="produtos.html" class="app-card">
-                <div class="card-icon-wrapper bg-roxo"><i data-lucide="package"></i></div>
-                <div class="card-content">
-                    <h3>Produtos</h3>
-                    <p>Itens controlados no estoque, unidades e níveis mínimos.</p>
-                </div>
-                <i data-lucide="chevron-right" class="arrow-icon"></i>
-            </a>
-
-            <div class="app-card em-breve">
-                <div class="card-icon-wrapper bg-laranja"><i data-lucide="shopping-cart"></i></div>
-                <div class="card-content">
-                    <h3>Compras</h3>
-                    <p>Link de compra e recebimento das mercadorias. Em breve.</p>
-                </div>
-            </div>
-
-            <div class="app-card em-breve">
+            <a href="estoque.html" class="app-card">
                 <div class="card-icon-wrapper bg-verde"><i data-lucide="box"></i></div>
                 <div class="card-content">
                     <h3>Estoque</h3>
-                    <p>Saldo, custo médio e histórico de movimentações. Em breve.</p>
+                    <p>O que tem em estoque. Somar uma unidade ou registrar uma saída.</p>
                 </div>
-            </div>
+                <i data-lucide="chevron-right" class="arrow-icon"></i>
+            </a>
+
+            <a href="movimentacoes.html" class="app-card">
+                <div class="card-icon-wrapper bg-laranja"><i data-lucide="arrow-left-right"></i></div>
+                <div class="card-content">
+                    <h3>Entradas e Saídas</h3>
+                    <p>Registro de tudo que entrou e saiu: para onde, qual CC e quem retirou.</p>
+                </div>
+                <i data-lucide="chevron-right" class="arrow-icon"></i>
+            </a>
+
+            <a href="usuarios.html" class="app-card" data-so-admin>
+                <div class="card-icon-wrapper bg-roxo"><i data-lucide="users"></i></div>
+                <div class="card-content">
+                    <h3>Usuários</h3>
+                    <p>Quem pode entrar no sistema e com qual perfil.</p>
+                </div>
+                <i data-lucide="chevron-right" class="arrow-icon"></i>
+            </a>
         </section>
     </main>
 

@@ -1,23 +1,50 @@
 // Funções de tela usadas por todas as páginas.
 
+import { api } from "./api.js";
+import { ehAdmin, irParaLogin, limparSessao, logado, sessao } from "./sessao.js";
+
+/** admin: true = só aparece (e só abre) para administradores. */
 const PAGINAS = [
   { id: "inicio", titulo: "Módulos", icone: "layout-grid", href: "index.html" },
-  { id: "fornecedores", titulo: "Fornecedores", icone: "building-2", href: "fornecedores.html" },
-  { id: "produtos", titulo: "Produtos", icone: "package", href: "produtos.html" },
-  { id: "compras", titulo: "Compras", icone: "shopping-cart", href: null },
-  { id: "estoque", titulo: "Estoque", icone: "box", href: null },
+  { id: "links", titulo: "Links de Compra", icone: "link", href: "links.html", admin: true },
+  { id: "estoque", titulo: "Estoque", icone: "box", href: "estoque.html" },
+  { id: "movimentacoes", titulo: "Entradas e Saídas", icone: "arrow-left-right", href: "movimentacoes.html" },
+  { id: "usuarios", titulo: "Usuários", icone: "users", href: "usuarios.html", admin: true },
 ];
 
-/** Monta a barra lateral no <aside id="menu" data-ativo="..."> da página. */
+/**
+ * Monta a barra lateral no <aside id="menu" data-ativo="..."> da página.
+ * Também protege a página: sem login vai para o login; página de admin para colaborador volta ao início.
+ * Elementos com o atributo data-so-admin somem para quem não é administrador.
+ */
 export function montarMenu() {
+  const atual = sessao();
+  // Sem login ou com o JWT vencido: nenhuma tela abre, vai direto para o login
+  if (!logado()) {
+    limparSessao();
+    irParaLogin();
+    return;
+  }
+  if (atual.usuario.trocarSenha) {
+    location.replace("login.html");
+    return;
+  }
   const aside = document.getElementById("menu");
   if (!aside) return;
   const ativo = aside.dataset.ativo;
+  const admin = ehAdmin();
+  if (!admin && PAGINAS.find((p) => p.id === ativo)?.admin) {
+    location.replace("index.html");
+    return;
+  }
+  if (!admin) document.querySelectorAll("[data-so-admin]").forEach((el) => el.remove());
+
+  const { nome, perfil } = atual.usuario;
   aside.className = "sidebar";
   aside.innerHTML = `
     <div class="sidebar-header">
       <a class="marca" href="index.html">
-        <span class="marca-icone"><i data-lucide="warehouse"></i></span>
+        <img class="marca-logo" src="img/logo-greca.jpg" alt="Greca Asfaltos">
         <span>
           <span class="marca-nome">Estoque Greca</span><br>
           <span class="marca-sub">Gestão de estoque</span>
@@ -26,20 +53,47 @@ export function montarMenu() {
     </div>
     <nav class="sidebar-nav">
       <span class="nav-label">Navegação Principal</span>
-      ${PAGINAS.map((p) =>
-        p.href
-          ? `<a href="${p.href}" class="nav-item ${p.id === ativo ? "active" : ""}">
-               <i data-lucide="${p.icone}"></i><span>${p.titulo}</span>
-             </a>`
-          : `<span class="nav-item desabilitado" title="Próxima etapa">
-               <i data-lucide="${p.icone}"></i><span>${p.titulo}</span><span class="nav-tag">Em breve</span>
-             </span>`
-      ).join("")}
+      ${PAGINAS.filter((p) => admin || !p.admin).map((p) => `
+        <a href="${p.href}" class="nav-item ${p.id === ativo ? "active" : ""}" title="${p.titulo}">
+          <i data-lucide="${p.icone}"></i><span>${p.titulo}</span>
+        </a>`).join("")}
     </nav>
-    <div class="sidebar-footer">Estoque Greca · v0.1</div>`;
+    <div class="sidebar-usuario">
+      <div class="sidebar-usuario-info" title="${escapar(nome)}">
+        <span class="sidebar-avatar">${escapar(iniciais(nome))}</span>
+        <span>
+          <span class="sidebar-usuario-nome">${escapar(nome)}</span>
+          <span class="sidebar-usuario-perfil">${perfil === "ADMIN" ? "Administrador" : "Colaborador"}</span>
+        </span>
+      </div>
+      <div class="sidebar-usuario-acoes">
+        <a href="login.html?trocar=1" class="nav-item" title="Trocar minha senha">
+          <i data-lucide="key-round"></i><span>Trocar senha</span>
+        </a>
+        <button type="button" class="nav-item" id="btn-sair" title="Sair">
+          <i data-lucide="log-out"></i><span>Sair</span>
+        </button>
+      </div>
+    </div>`;
+  aside.querySelector("#btn-sair").addEventListener("click", sair);
   atualizarIcones();
 }
 
+async function sair() {
+  try {
+    await api("/auth/logout", { metodo: "POST" });
+  } catch {
+    // Mesmo se a API não responder, sai deste navegador
+  }
+  limparSessao();
+  location.replace("login.html");
+}
+
+/** "Ana Souza" → "AS". */
+function iniciais(nome) {
+  const partes = String(nome).trim().split(/\s+/);
+  return ((partes[0]?.[0] ?? "") + (partes.length > 1 ? partes.at(-1)[0] : "")).toUpperCase();
+}
 /** Desenha os ícones Lucide (<i data-lucide="...">) que estiverem na página. */
 export function atualizarIcones() {
   window.lucide?.createIcons();
@@ -55,18 +109,13 @@ export function escapar(valor) {
     .replaceAll("'", "&#39;");
 }
 
-export function formatarNumero(valor, casas = 3) {
-  return Number(valor ?? 0).toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
-}
-
-export function formatarData(iso) {
-  return iso ? new Date(iso).toLocaleDateString("pt-BR") : "—";
-}
-
-/** "Comercial Beta Ltda" → "CB" (para o avatar). */
-export function iniciais(nome) {
-  const palavras = String(nome ?? "").trim().split(/\s+/).filter((p) => p.length > 2 || /^[A-Z]/.test(p));
-  return ((palavras[0]?.[0] ?? "") + (palavras[1]?.[0] ?? "")).toUpperCase() || "?";
+/** "https://www.kabum.com.br/produto/123" → "kabum.com.br" (nome da loja para mostrar na tabela). */
+export function dominio(link) {
+  try {
+    return new URL(link).hostname.replace(/^www\./, "");
+  } catch {
+    return link;
+  }
 }
 
 /** Espera o usuário parar de digitar antes de executar (ex.: busca). */

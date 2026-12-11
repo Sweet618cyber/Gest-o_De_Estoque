@@ -8,18 +8,15 @@ public record ProdutoResponse(
         Long id,
         String codigo,
         String nome,
-        Unidade unidade,
         String categoria,
-        BigDecimal estoqueMinimo,
         BigDecimal saldo,
         BigDecimal custoMedio,
-        boolean abaixoDoMinimo,
         boolean ativo,
+        String linkCompra,
         LocalDateTime criadoEm) {
 
     public static ProdutoResponse de(Produto p) {
-        return new ProdutoResponse(p.getId(), p.getCodigo(), p.getNome(), p.getUnidade(), p.getCategoria(),
-                p.getEstoqueMinimo(), p.getSaldo(), p.getCustoMedio(), p.isAbaixoDoMinimo(), p.isAtivo(),
-                p.getCriadoEm());
+        return new ProdutoResponse(p.getId(), p.getCodigo(), p.getNome(), p.getCategoria(), p.getSaldo(),
+                p.getCustoMedio(), p.isAtivo(), p.getLinkCompra(), p.getCriadoEm());
     }
 }

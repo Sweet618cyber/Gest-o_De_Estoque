@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque Greca - Entradas e Saídas</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="icon" type="image/jpeg" href="img/logo-greca.jpg">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="app-layout">
+
+    <aside id="menu" data-ativo="movimentacoes"></aside>
+    <script>
+        // Aberto direto do arquivo (file://) o navegador não roda os módulos: sem menu, ícones e dados.
+        if (location.protocol === "file:") {
+            document.addEventListener("DOMContentLoaded", () => document.body.insertAdjacentHTML("afterbegin",
+                "<div class=\"aviso-arquivo\">Esta página foi aberta direto do arquivo e por isso fica sem menu e sem dados. " +
+                "Rode <code>node frontend/servidor.js</code> e abra <a href=\"http://localhost:5500\">http://localhost:5500</a>.</div>"));
+        }
+    </script>
+
+    <main class="main-content">
+
+        <div class="header-actions">
+            <header class="content-header">
+                <h1>Entradas e Saídas</h1>
+                <p>Registro de tudo que entrou e saiu do estoque: quando, quanto, para onde, qual CC e quem registrou.</p>
+            </header>
+        </div>
+
+        <!-- Resumo do período -->
+        <section class="resumo-grid">
+            <div class="resumo-card">
+                <div class="card-icon-wrapper bg-verde"><i data-lucide="arrow-down-to-line"></i></div>
+                <div>
+                    <div class="resumo-rotulo">Itens que entraram</div>
+                    <div class="resumo-valor" id="resumo-entradas">—</div>
+                </div>
+            </div>
+            <div class="resumo-card">
+                <div class="card-icon-wrapper bg-laranja"><i data-lucide="arrow-up-from-line"></i></div>
+                <div>
+                    <div class="resumo-rotulo">Itens que saíram</div>
+                    <div class="resumo-valor" id="resumo-saidas">—</div>
+                </div>
+            </div>
+            <div class="resumo-card">
+                <div class="card-icon-wrapper bg-roxo"><i data-lucide="clipboard-list"></i></div>
+                <div>
+                    <div class="resumo-rotulo">Registros</div>
+                    <div class="resumo-valor" id="resumo-registros">—</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filtros -->
+        <div class="toolbar-card">
+            <div class="search-container input-wrapper">
+                <i data-lucide="search" class="input-icon"></i>
+                <input type="search" id="busca" placeholder="Buscar por produto, destino, CC ou responsável..." aria-label="Buscar">
+            </div>
+            <div class="filtro-status input-wrapper">
+                <i data-lucide="filter" class="input-icon"></i>
+                <select id="tipo" aria-label="Tipo">
+                    <option value="todos">Entradas e saídas</option>
+                    <option value="entrada">Só entradas</option>
+                    <option value="saida">Só saídas</option>
+                </select>
+            </div>
+            <div class="filtro-data input-wrapper" title="De">
+                <i data-lucide="calendar" class="input-icon"></i>
+                <input type="date" id="de" aria-label="De">
+            </div>
+            <div class="filtro-data input-wrapper" title="Até">
+                <i data-lucide="calendar-check" class="input-icon"></i>
+                <input type="date" id="ate" aria-label="Até">
+            </div>
+        </div>
+
+        <div class="table-card">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Tipo</th>
+                        <th>Produto</th>
+                        <th class="num">Qtd.</th>
+                        <th>Para onde</th>
+                        <th>CC</th>
+                        <th>Responsável</th>
+                        <th>Observação</th>
+                    </tr>
+                </thead>
+                <tbody id="linhas">
+                    <tr><td colspan="8" class="tabela-vazia">Carregando…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script type="module" src="js/movimentacoes.js"></script>
+</body>
+</html>

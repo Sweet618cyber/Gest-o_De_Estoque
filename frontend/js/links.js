@@ -1,74 +1,65 @@
+// Tela "Links de Compra": cadastro dos produtos e o link de onde comprar cada um.
+
 import { api } from "./api.js";
 import {
-  abrirModal, aoParar, atualizarIcones, avisar, escapar, fecharModal, formatarNumero,
+  abrirModal, aoParar, atualizarIcones, avisar, dominio, escapar, fecharModal,
   limparErros, montarMenu, mostrarErros, prepararModal,
 } from "./ui.js";
 
 montarMenu();
 
 const busca = document.getElementById("busca");
-const status = document.getElementById("status");
+const filtro = document.getElementById("filtro");
 const linhas = document.getElementById("linhas");
 const modal = document.getElementById("modal");
 const form = document.getElementById("formulario");
 const modalErro = document.getElementById("modal-erro");
 
-let editandoId = null; // null = cadastro novo
 let produtos = [];
+let editandoId = null; // null = produto novo
 
 prepararModal(modal);
 atualizarIcones();
-carregarUnidades();
 carregar();
 
-// A busca roda sozinha quando o usuário para de digitar
 busca.addEventListener("input", aoParar(carregar));
-status.addEventListener("change", carregar);
+filtro.addEventListener("change", carregar);
 document.getElementById("btn-novo").addEventListener("click", () => abrir(null));
 
-async function carregarUnidades() {
-  try {
-    const unidades = await api("/produtos/unidades");
-    form.unidade.insertAdjacentHTML(
-      "beforeend",
-      unidades.map((u) => `<option value="${escapar(u.codigo)}">${escapar(u.codigo)} – ${escapar(u.descricao)}</option>`).join("")
-    );
-  } catch (erro) {
-    avisar(erro.message, "erro");
-  }
-}
-
-async function carregarCategorias() {
-  try {
-    const categorias = await api("/produtos/categorias");
-    document.getElementById("lista-categorias").innerHTML =
-      categorias.map((c) => `<option value="${escapar(c)}"></option>`).join("");
-  } catch {
-    // Sem sugestões de categoria não impede o cadastro
-  }
-}
-
 async function carregar() {
-  const consulta = new URLSearchParams({ busca: busca.value.trim(), status: status.value });
+  const status = filtro.value === "inativos" ? "inativos" : "ativos";
+  const consulta = new URLSearchParams({ busca: busca.value.trim(), status });
   try {
     produtos = await api(`/produtos?${consulta}`);
-    linhas.innerHTML = produtos.length
-      ? produtos.map(linha).join("")
-      : `<tr><td colspan="7" class="tabela-vazia">Nenhum produto encontrado.</td></tr>`;
+    desenhar();
   } catch (erro) {
-    linhas.innerHTML = `<tr><td colspan="7" class="tabela-vazia">Não foi possível carregar os produtos.</td></tr>`;
+    linhas.innerHTML = `<tr><td colspan="4" class="tabela-vazia">Não foi possível carregar os produtos.</td></tr>`;
     avisar(erro.message, "erro");
   }
+}
+
+function desenhar() {
+  const visiveis = produtos.filter((p) =>
+    filtro.value === "com" ? p.linkCompra : filtro.value === "sem" ? !p.linkCompra : true
+  );
+  let vazio = "Nenhum produto encontrado.";
+  if (!produtos.length && filtro.value !== "inativos" && !busca.value.trim()) {
+    vazio = 'Nenhum produto cadastrado ainda. Clique em <strong>Novo Produto</strong> para começar.';
+  } else if (produtos.length) {
+    vazio = "Nenhum produto neste filtro.";
+  }
+  linhas.innerHTML = visiveis.length
+    ? visiveis.map(linha).join("")
+    : `<tr><td colspan="4" class="tabela-vazia">${vazio}</td></tr>`;
   atualizarIcones();
 }
 
-function situacao(p) {
-  if (!p.ativo) return '<span class="badge badge-inactive">Inativo</span>';
-  if (p.abaixoDoMinimo) return '<span class="badge badge-warning">Baixo</span>';
-  return '<span class="badge badge-active">Ativo</span>';
-}
-
 function linha(p) {
+  const link = p.linkCompra
+    ? `<a href="${escapar(p.linkCompra)}" target="_blank" rel="noopener noreferrer" class="link-loja" title="${escapar(p.linkCompra)}">
+         <i data-lucide="external-link"></i><span>${escapar(dominio(p.linkCompra))}</span>
+       </a>`
+    : '<span class="badge badge-warning">Sem link</span>';
   return `
     <tr>
       <td>
@@ -76,17 +67,18 @@ function linha(p) {
           <div class="user-avatar-table quadrado"><i data-lucide="package"></i></div>
           <div class="user-info-text">
             <span class="name">${escapar(p.nome)}</span>
-            <span class="email">${escapar(p.codigo)}</span>
+            <span class="email">${escapar(p.codigo)}${p.ativo ? "" : " · inativo"}</span>
           </div>
         </div>
       </td>
       <td>${p.categoria ? `<span class="badge badge-role">${escapar(p.categoria)}</span>` : '<span class="texto-secundario">—</span>'}</td>
-      <td>${escapar(p.unidade)}</td>
-      <td class="num">${formatarNumero(p.saldo)}</td>
-      <td class="num texto-secundario">${formatarNumero(p.estoqueMinimo)}</td>
-      <td>${situacao(p)}</td>
+      <td>${link}</td>
       <td class="acoes">
         <div class="action-buttons">
+          ${p.linkCompra ? `
+          <button type="button" class="btn-icon" title="Copiar link" data-acao="copiar" data-id="${p.id}">
+            <i data-lucide="copy"></i>
+          </button>` : ""}
           <button type="button" class="btn-icon" title="Editar" data-acao="editar" data-id="${p.id}">
             <i data-lucide="pencil"></i>
           </button>
@@ -100,7 +92,6 @@ function linha(p) {
     </tr>`;
 }
 
-// Botões de ação de cada linha
 linhas.addEventListener("click", async (evento) => {
   const botao = evento.target.closest("button[data-acao]");
   if (!botao) return;
@@ -109,19 +100,36 @@ linhas.addEventListener("click", async (evento) => {
 
   if (botao.dataset.acao === "editar") {
     abrir(produto);
-    return;
-  }
-
-  botao.disabled = true;
-  try {
-    const p = await api(`/produtos/${produto.id}/status`, { metodo: "PATCH", corpo: { ativo: !produto.ativo } });
-    avisar(`Produto "${p.nome}" ${p.ativo ? "reativado" : "inativado"}.`);
-    await carregar();
-  } catch (erro) {
-    avisar(erro.message, "erro");
-    botao.disabled = false;
+  } else if (botao.dataset.acao === "copiar") {
+    try {
+      await navigator.clipboard.writeText(produto.linkCompra);
+      avisar(`Link de "${produto.nome}" copiado.`);
+    } catch {
+      avisar("Não foi possível copiar o link.", "erro");
+    }
+  } else if (botao.dataset.acao === "status") {
+    if (produto.ativo && !confirm(`Inativar "${produto.nome}"? Ele some do Estoque e desta lista (fica em "Inativos").`)) return;
+    botao.disabled = true;
+    try {
+      const p = await api(`/produtos/${produto.id}/status`, { metodo: "PATCH", corpo: { ativo: !produto.ativo } });
+      avisar(`Produto "${p.nome}" ${p.ativo ? "reativado" : "inativado"}.`);
+      await carregar();
+    } catch (erro) {
+      avisar(erro.message, "erro");
+      botao.disabled = false;
+    }
   }
 });
+
+async function carregarCategorias() {
+  try {
+    const categorias = await api("/produtos/categorias");
+    document.getElementById("lista-categorias").innerHTML =
+      categorias.map((c) => `<option value="${escapar(c)}"></option>`).join("");
+  } catch {
+    // Sem sugestões de categoria não impede o cadastro
+  }
+}
 
 /** Abre o modal: vazio para cadastrar, preenchido para editar. */
 function abrir(produto) {
@@ -135,9 +143,8 @@ function abrir(produto) {
   if (produto) {
     form.codigo.value = produto.codigo;
     form.nome.value = produto.nome;
-    form.unidade.value = produto.unidade;
     form.categoria.value = produto.categoria ?? "";
-    form.estoqueMinimo.value = Number(produto.estoqueMinimo);
+    form.linkCompra.value = produto.linkCompra ?? "";
   }
   abrirModal(modal);
 }
@@ -145,17 +152,14 @@ function abrir(produto) {
 form.addEventListener("submit", async (evento) => {
   evento.preventDefault();
   limparErros(form, modalErro);
-  const minimo = form.estoqueMinimo.value;
   const dados = {
     codigo: form.codigo.value.trim(),
     nome: form.nome.value.trim(),
-    unidade: form.unidade.value || null,
     categoria: form.categoria.value.trim(),
-    estoqueMinimo: minimo === "" ? null : Number(minimo),
+    linkCompra: form.linkCompra.value.trim(),
   };
   const botao = form.querySelector("button[type=submit]");
   botao.disabled = true;
-
   try {
     const p = editandoId
       ? await api(`/produtos/${editandoId}`, { metodo: "PUT", corpo: dados })

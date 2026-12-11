@@ -10,6 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.greca.estoque.acesso.Perfil;
+import com.greca.estoque.acesso.UsuariosDeTeste;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +35,10 @@ class ApiCadastrosTest {
 
     @BeforeEach
     void preparar() {
-        mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
+        String token = UsuariosDeTeste.token(contexto, "Ana Souza", "ana", Perfil.ADMIN);
+        mvc = MockMvcBuilders.webAppContextSetup(contexto)
+                .defaultRequest(get("/").header("Authorization", UsuariosDeTeste.bearer(token)))
+                .build();
     }
 
     private ResultActions enviar(String metodo, String url, String json) throws Exception {
@@ -45,76 +50,75 @@ class ApiCadastrosTest {
         return mvc.perform(req.contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
-    private static final String FORNECEDOR = """
-            {"documento": "11.222.333/0001-81", "razaoSocial": "Distribuidora Alfa Ltda",
-             "nomeFantasia": "Alfa", "email": "contato@alfa.com.br"}""";
+    private static final String MOUSE = """
+            {"codigo": "MOU-001", "nome": "Mouse sem fio", "categoria": "Informática"}""";
+
+    private static final String MOUSE_COM_LINK = """
+            {"codigo": "MOU-001", "nome": "Mouse sem fio", "linkCompra": "  https://www.loja.com.br/mouse  "}""";
 
     @Test
-    void criaFornecedorEDevolveFormatado() throws Exception {
-        enviar("POST", "/api/fornecedores", FORNECEDOR)
+    void cadastraProdutoJaComLinkDeCompra() throws Exception {
+        enviar("POST", "/api/produtos", MOUSE_COM_LINK)
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"))
-                .andExpect(jsonPath("$.documento").value("11222333000181"))
-                .andExpect(jsonPath("$.documentoFormatado").value("11.222.333/0001-81"))
-                .andExpect(jsonPath("$.ativo").value(true));
+                .andExpect(jsonPath("$.linkCompra").value("https://www.loja.com.br/mouse"))
+                .andExpect(jsonPath("$.saldo").value(0))
+                .andExpect(jsonPath("$.unidade").doesNotExist())
+                .andExpect(jsonPath("$.estoqueMinimo").doesNotExist());
 
-        mvc.perform(get("/api/fornecedores").param("busca", "11.222"))
+        mvc.perform(get("/api/produtos").param("busca", "mouse"))
+                .andExpect(jsonPath("$[*].linkCompra", hasItem("https://www.loja.com.br/mouse")));
+    }
+
+    @Test
+    void edicaoTrocaERemoveOLink() throws Exception {
+        String location = enviar("POST", "/api/produtos", MOUSE_COM_LINK).andReturn().getResponse().getHeader("Location");
+
+        enviar("PUT", location, MOUSE_COM_LINK.replace("www.loja.com.br/mouse", "outra.com/mouse"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].razaoSocial", hasItem("Distribuidora Alfa Ltda")));
-    }
+                .andExpect(jsonPath("$.linkCompra").value("https://outra.com/mouse"));
 
-    @Test
-    void recusaFornecedorComCnpjRepetido() throws Exception {
-        enviar("POST", "/api/fornecedores", FORNECEDOR).andExpect(status().isCreated());
-        enviar("POST", "/api/fornecedores", FORNECEDOR)
-                .andExpect(status().isUnprocessableContent())
-                .andExpect(jsonPath("$.erros.documento").value("Já existe um fornecedor com este CPF/CNPJ"));
-    }
-
-    @Test
-    void recusaCnpjInvalidoECamposObrigatorios() throws Exception {
-        enviar("POST", "/api/fornecedores", """
-                {"documento": "11.222.333/0001-82", "razaoSocial": "X"}""")
-                .andExpect(status().isUnprocessableContent())
-                .andExpect(jsonPath("$.erros.documento").value("CPF/CNPJ inválido"));
-
-        enviar("POST", "/api/fornecedores", "{}")
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.erros.documento").exists())
-                .andExpect(jsonPath("$.erros.razaoSocial").exists());
-    }
-
-    @Test
-    void inativaEReativaFornecedor() throws Exception {
-        String location = enviar("POST", "/api/fornecedores", FORNECEDOR)
-                .andReturn().getResponse().getHeader("Location");
-
-        enviar("PATCH", location + "/status", "{\"ativo\": false}")
+        enviar("PUT", location, MOUSE)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.ativo").value(false));
+                .andExpect(jsonPath("$.linkCompra").doesNotExist());
 
-        mvc.perform(get("/api/fornecedores").param("status", "inativos"))
-                .andExpect(jsonPath("$[*].razaoSocial", hasItem("Distribuidora Alfa Ltda")));
+        // Endpoint só do link continua funcionando
+        enviar("PUT", location + "/link", "{\"link\": \"https://loja.com/mouse\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.linkCompra").value("https://loja.com/mouse"));
     }
 
     @Test
-    void fornecedorInexistenteDa404() throws Exception {
-        mvc.perform(get("/api/fornecedores/999999"))
+    void recusaLinkQueNaoEEnderecoWeb() throws Exception {
+        for (String invalido : new String[] {"www.loja.com/mouse", "javascript:alert(1)", "ftp://loja.com/x", "https://loja"}) {
+            enviar("POST", "/api/produtos", MOUSE_COM_LINK.replace("  https://www.loja.com.br/mouse  ", invalido))
+                    .andExpect(status().isUnprocessableContent())
+                    .andExpect(jsonPath("$.erros.linkCompra").exists());
+        }
+        // Nada foi gravado
+        mvc.perform(get("/api/produtos").param("busca", "MOU-001")).andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void produtoInexistenteDa404() throws Exception {
+        mvc.perform(get("/api/produtos/999999"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.mensagem").value("Fornecedor não encontrado"));
+                .andExpect(jsonPath("$.mensagem").value("Produto não encontrado"));
+    }
+
+    @Test
+    void fornecedoresNaoExistemMais() throws Exception {
+        mvc.perform(get("/api/fornecedores")).andExpect(status().isNotFound());
     }
 
     @Test
     void criaProdutoComCodigoEmMaiusculasEBloqueiaRepetido() throws Exception {
         String produto = """
-                {"codigo": "par-001", "nome": "Parafuso 10mm", "unidade": "CX",
-                 "categoria": "Fixação", "estoqueMinimo": 5}""";
+                {"codigo": "par-001", "nome": "Parafuso 10mm", "categoria": "Fixação"}""";
 
         enviar("POST", "/api/produtos", produto)
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.codigo").value("PAR-001"))
-                .andExpect(jsonPath("$.saldo").value(0))
-                .andExpect(jsonPath("$.abaixoDoMinimo").value(true));
+                .andExpect(jsonPath("$.codigo").value("PAR-001"));
 
         enviar("POST", "/api/produtos", produto)
                 .andExpect(status().isUnprocessableContent())
@@ -124,30 +128,22 @@ class ApiCadastrosTest {
     @Test
     void edicaoDeProdutoNaoTrocaOCodigo() throws Exception {
         String location = enviar("POST", "/api/produtos", """
-                {"codigo": "ABC", "nome": "Original", "unidade": "UN", "estoqueMinimo": 0}""")
+                {"codigo": "ABC", "nome": "Original"}""")
                 .andReturn().getResponse().getHeader("Location");
 
         enviar("PUT", location, """
-                {"codigo": "OUTRO", "nome": "Novo nome", "unidade": "KG", "estoqueMinimo": 1.5}""")
+                {"codigo": "OUTRO", "nome": "Novo nome"}""")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.codigo").value("ABC"))
-                .andExpect(jsonPath("$.nome").value("Novo nome"))
-                .andExpect(jsonPath("$.unidade").value("KG"));
+                .andExpect(jsonPath("$.nome").value("Novo nome"));
     }
 
     @Test
-    void unidadeInexistenteDaErro400() throws Exception {
-        enviar("POST", "/api/produtos", """
-                {"codigo": "X1", "nome": "Teste", "unidade": "TONELADA", "estoqueMinimo": 0}""")
+    void exigeCodigoENome() throws Exception {
+        enviar("POST", "/api/produtos", "{}")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.mensagem").value("Dados enviados em formato inválido"));
-    }
-
-    @Test
-    void listaUnidades() throws Exception {
-        mvc.perform(get("/api/produtos/unidades"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].codigo", hasItem("CX")));
+                .andExpect(jsonPath("$.erros.codigo").exists())
+                .andExpect(jsonPath("$.erros.nome").exists());
     }
 
     @Test

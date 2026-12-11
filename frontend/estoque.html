@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque Greca - Estoque</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="icon" type="image/jpeg" href="img/logo-greca.jpg">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="app-layout">
+
+    <aside id="menu" data-ativo="estoque"></aside>
+    <script>
+        // Aberto direto do arquivo (file://) o navegador não roda os módulos: sem menu, ícones e dados.
+        if (location.protocol === "file:") {
+            document.addEventListener("DOMContentLoaded", () => document.body.insertAdjacentHTML("afterbegin",
+                "<div class=\"aviso-arquivo\">Esta página foi aberta direto do arquivo e por isso fica sem menu e sem dados. " +
+                "Rode <code>node frontend/servidor.js</code> e abra <a href=\"http://localhost:5500\">http://localhost:5500</a>.</div>"));
+        }
+    </script>
+
+    <main class="main-content">
+
+        <div class="header-actions">
+            <header class="content-header">
+                <h1>Estoque</h1>
+                <p>Veja o que tem em estoque. O + soma uma unidade; o − registra uma saída (para onde vai e qual CC). Tudo fica no seu nome.</p>
+            </header>
+        </div>
+
+        <!-- Resumo -->
+        <section class="resumo-grid">
+            <div class="resumo-card">
+                <div class="card-icon-wrapper bg-roxo"><i data-lucide="package"></i></div>
+                <div>
+                    <div class="resumo-rotulo">Produtos</div>
+                    <div class="resumo-valor" id="resumo-produtos">—</div>
+                </div>
+            </div>
+            <div class="resumo-card">
+                <div class="card-icon-wrapper bg-verde"><i data-lucide="check-circle-2"></i></div>
+                <div>
+                    <div class="resumo-rotulo">Em estoque</div>
+                    <div class="resumo-valor" id="resumo-com">—</div>
+                </div>
+            </div>
+            <div class="resumo-card">
+                <div class="card-icon-wrapper bg-laranja"><i data-lucide="alert-triangle"></i></div>
+                <div>
+                    <div class="resumo-rotulo">Sem estoque</div>
+                    <div class="resumo-valor" id="resumo-sem">—</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Busca e filtro -->
+        <div class="toolbar-card">
+            <div class="search-container input-wrapper">
+                <i data-lucide="search" class="input-icon"></i>
+                <input type="search" id="busca" placeholder="Buscar por código, nome ou categoria..." aria-label="Buscar">
+            </div>
+            <div class="filtro-status input-wrapper">
+                <i data-lucide="filter" class="input-icon"></i>
+                <select id="filtro" aria-label="Filtrar">
+                    <option value="todos">Todos</option>
+                    <option value="com">Em estoque</option>
+                    <option value="sem">Sem estoque</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th class="num">Quantidade</th>
+                        <th>Situação</th>
+                        <th class="acoes">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="linhas">
+                    <tr><td colspan="4" class="tabela-vazia">Carregando…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modal de saída: o colaborador justifica para onde vai, qual CC e quem retira -->
+    <div id="modal-saida" class="modal-overlay" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="saida-titulo">
+            <div class="modal-header">
+                <h2 id="saida-titulo">Registrar saída</h2>
+                <button type="button" class="btn-icon" title="Fechar" data-fechar>
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <div class="produto-modal" id="saida-produto"></div>
+            <div id="saida-erro" class="modal-erro" hidden></div>
+
+            <form id="form-saida" novalidate>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="quantidade">Quantidade <span class="required">*</span></label>
+                        <div class="input-wrapper">
+                            <i data-lucide="hash" class="input-icon"></i>
+                            <input type="number" id="quantidade" name="quantidade" min="1" step="1" value="1">
+                        </div>
+                        <div class="campo-erro"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="centroCusto">Centro de custo (CC) <span class="required">*</span></label>
+                        <div class="input-wrapper">
+                            <i data-lucide="landmark" class="input-icon"></i>
+                            <input type="text" id="centroCusto" name="centroCusto" maxlength="60" list="lista-cc"
+                                   placeholder="Ex.: 100 - Administrativo">
+                            <datalist id="lista-cc"></datalist>
+                        </div>
+                        <div class="campo-erro"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="destino">Para onde vai <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <i data-lucide="map-pin" class="input-icon"></i>
+                        <input type="text" id="destino" name="destino" maxlength="150" list="lista-destinos"
+                               placeholder="Ex.: Sala da diretoria, setor financeiro, cliente X">
+                        <datalist id="lista-destinos"></datalist>
+                    </div>
+                    <div class="campo-erro"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="observacao">Observação</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="message-square" class="input-icon"></i>
+                        <input type="text" id="observacao" name="observacao" maxlength="255" placeholder="Opcional">
+                    </div>
+                    <div class="campo-erro"></div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary-action" data-fechar>Cancelar</button>
+                    <button type="submit" class="btn-primary-action">
+                        <i data-lucide="check"></i>
+                        <span>Registrar saída</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="js/estoque.js"></script>
+</body>
+</html>

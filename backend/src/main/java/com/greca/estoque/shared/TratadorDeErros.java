@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.ErrorResponseException;
@@ -35,11 +36,28 @@ public class TratadorDeErros {
         return ResponseEntity.badRequest().body(new ErroResponse("Confira os campos destacados", erros));
     }
 
-    /** Regra de negócio violada (ex.: CNPJ repetido). */
+    /** Duas pessoas alteraram o mesmo produto ao mesmo tempo; a segunda precisa recarregar. */
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ErroResponse> conflito(ObjectOptimisticLockingFailureException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErroResponse.de("Este produto foi alterado por outra pessoa agora há pouco. Recarregue a página e tente de novo"));
+    }
+
+    /** Regra de negócio violada (ex.: código repetido, saldo insuficiente). */
     @ExceptionHandler(RegraNegocioException.class)
     public ResponseEntity<ErroResponse> regraNegocio(RegraNegocioException e) {
         Map<String, String> erros = e.getCampo() == null ? Map.of() : Map.of(e.getCampo(), e.getMessage());
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(new ErroResponse(e.getMessage(), erros));
+    }
+
+    @ExceptionHandler(NaoAutenticadoException.class)
+    public ResponseEntity<ErroResponse> naoAutenticado(NaoAutenticadoException e) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ErroResponse.de(e.getMessage()));
+    }
+
+    @ExceptionHandler(SemPermissaoException.class)
+    public ResponseEntity<ErroResponse> semPermissao(SemPermissaoException e) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ErroResponse.de(e.getMessage()));
     }
 
     @ExceptionHandler(NaoEncontradoException.class)
@@ -47,7 +65,7 @@ public class TratadorDeErros {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ErroResponse.de(e.getMessage()));
     }
 
-    /** JSON malformado ou valor de tipo errado (ex.: texto num campo numérico, unidade inexistente). */
+    /** JSON malformado ou valor de tipo errado (ex.: texto num campo numérico). */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErroResponse> corpoInvalido(HttpMessageNotReadableException e) {
         return ResponseEntity.badRequest().body(ErroResponse.de("Dados enviados em formato inválido"));

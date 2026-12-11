@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque Greca - Usuários</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="icon" type="image/jpeg" href="img/logo-greca.jpg">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="app-layout">
+
+    <aside id="menu" data-ativo="usuarios"></aside>
+    <script>
+        // Aberto direto do arquivo (file://) o navegador não roda os módulos: sem menu, ícones e dados.
+        if (location.protocol === "file:") {
+            document.addEventListener("DOMContentLoaded", () => document.body.insertAdjacentHTML("afterbegin",
+                "<div class=\"aviso-arquivo\">Esta página foi aberta direto do arquivo e por isso fica sem menu e sem dados. " +
+                "Rode <code>node frontend/servidor.js</code> e abra <a href=\"http://localhost:5500\">http://localhost:5500</a>.</div>"));
+        }
+    </script>
+
+    <main class="main-content">
+
+        <div class="header-actions">
+            <header class="content-header">
+                <h1>Usuários</h1>
+                <p>Quem pode entrar no sistema. Administradores cadastram produtos e usuários; colaboradores usam o estoque.</p>
+            </header>
+            <button type="button" class="btn-primary-action" id="btn-novo">
+                <i data-lucide="user-plus"></i>
+                <span>Novo Usuário</span>
+            </button>
+        </div>
+
+        <div class="table-card">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Usuário</th>
+                        <th>Perfil</th>
+                        <th>Situação</th>
+                        <th class="acoes">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="linhas">
+                    <tr><td colspan="4" class="tabela-vazia">Carregando…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Novo usuário / editar -->
+    <div id="modal" class="modal-overlay" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+            <div class="modal-header">
+                <h2 id="modal-titulo">Novo Usuário</h2>
+                <button type="button" class="btn-icon" title="Fechar" data-fechar>
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <div id="modal-erro" class="modal-erro" hidden></div>
+
+            <form id="formulario" novalidate>
+                <div class="form-group">
+                    <label for="nome">Nome <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <i data-lucide="user" class="input-icon"></i>
+                        <input type="text" id="nome" name="nome" maxlength="100" placeholder="Ex.: Ana Souza">
+                    </div>
+                    <div class="campo-erro"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="login">Usuário (para entrar) <span class="required">*</span></label>
+                        <div class="input-wrapper">
+                            <i data-lucide="at-sign" class="input-icon"></i>
+                            <input type="text" id="login" name="login" maxlength="40" autocapitalize="none"
+                                   spellcheck="false" autocomplete="off" placeholder="Ex.: ana.souza">
+                        </div>
+                        <div class="campo-erro"></div>
+                        <div id="aviso-login" class="form-hint" hidden>O usuário não pode ser alterado.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="perfil">Perfil <span class="required">*</span></label>
+                        <div class="input-wrapper">
+                            <i data-lucide="shield" class="input-icon"></i>
+                            <select id="perfil" name="perfil">
+                                <option value="COLABORADOR">Colaborador</option>
+                                <option value="ADMIN">Administrador</option>
+                            </select>
+                        </div>
+                        <div class="campo-erro"></div>
+                    </div>
+                </div>
+
+                <div class="form-group" id="grupo-senha">
+                    <label for="senha">Senha provisória <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <i data-lucide="key-round" class="input-icon"></i>
+                        <input type="text" id="senha" name="senha" maxlength="72" autocomplete="off">
+                    </div>
+                    <div class="campo-erro"></div>
+                    <div class="form-hint">Passe essa senha para a pessoa. No primeiro acesso ela cria uma senha só dela.</div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary-action" data-fechar>Cancelar</button>
+                    <button type="submit" class="btn-primary-action">
+                        <i data-lucide="check"></i>
+                        <span>Salvar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Redefinir senha -->
+    <div id="modal-senha" class="modal-overlay" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="senha-titulo">
+            <div class="modal-header">
+                <h2 id="senha-titulo">Redefinir senha</h2>
+                <button type="button" class="btn-icon" title="Fechar" data-fechar>
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <div class="produto-modal" id="senha-usuario"></div>
+            <div id="senha-erro" class="modal-erro" hidden></div>
+
+            <form id="form-senha" novalidate>
+                <div class="form-group">
+                    <label for="novaSenha">Nova senha provisória <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <i data-lucide="key-round" class="input-icon"></i>
+                        <input type="text" id="novaSenha" name="senha" maxlength="72" autocomplete="off">
+                    </div>
+                    <div class="campo-erro"></div>
+                    <div class="form-hint">A pessoa sai do sistema e, ao entrar com esta senha, precisa criar uma nova.</div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary-action" data-fechar>Cancelar</button>
+                    <button type="submit" class="btn-primary-action">
+                        <i data-lucide="check"></i>
+                        <span>Redefinir</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="js/usuarios.js"></script>
+</body>
+</html>

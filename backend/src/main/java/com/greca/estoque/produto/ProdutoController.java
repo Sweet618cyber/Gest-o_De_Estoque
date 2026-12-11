@@ -4,7 +4,6 @@ import com.greca.estoque.shared.FiltroStatus;
 import com.greca.estoque.shared.StatusRequest;
 import jakarta.validation.Valid;
 import java.net.URI;
-import java.util.Arrays;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -44,12 +43,6 @@ public class ProdutoController {
         return service.categorias();
     }
 
-    /** Unidades de medida aceitas. */
-    @GetMapping("/unidades")
-    public List<UnidadeResponse> unidades() {
-        return Arrays.stream(Unidade.values()).map(u -> new UnidadeResponse(u.name(), u.getDescricao())).toList();
-    }
-
     @GetMapping("/{id}")
     public ProdutoResponse buscar(@PathVariable Long id) {
         return ProdutoResponse.de(service.buscar(id));
@@ -72,6 +65,9 @@ public class ProdutoController {
         return ProdutoResponse.de(service.alterarStatus(id, req.ativo()));
     }
 
-    public record UnidadeResponse(String codigo, String descricao) {
+    /** PUT /api/produtos/{id}/link  {"link": "https://..."}  — vazio remove o link. */
+    @PutMapping("/{id}/link")
+    public ProdutoResponse definirLink(@PathVariable Long id, @Valid @RequestBody LinkCompraRequest req) {
+        return ProdutoResponse.de(service.definirLinkCompra(id, req.link()));
     }
 }

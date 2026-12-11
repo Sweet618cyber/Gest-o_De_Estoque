@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque Greca - Entrar</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="icon" type="image/jpeg" href="img/logo-greca.jpg">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="login-pagina">
+    <script>
+        if (location.protocol === "file:") {
+            document.addEventListener("DOMContentLoaded", () => document.body.insertAdjacentHTML("afterbegin",
+                "<div class=\"aviso-arquivo\">Esta página foi aberta direto do arquivo e por isso não funciona. " +
+                "Rode <code>node frontend/servidor.js</code> e abra <a href=\"http://localhost:5500\">http://localhost:5500</a>.</div>"));
+        }
+    </script>
+
+    <main class="login-card">
+        <div class="login-marca">
+            <img class="marca-logo" src="img/logo-greca.jpg" alt="Greca Asfaltos">
+            <span>
+                <span class="login-marca-nome">Estoque Greca</span>
+                <span class="login-marca-sub">Gestão de estoque</span>
+            </span>
+        </div>
+
+        <!-- Entrar -->
+        <section id="etapa-login">
+            <h1>Entrar</h1>
+            <p class="login-texto">Use o usuário e a senha que o administrador passou para você.</p>
+            <div id="login-erro" class="modal-erro" role="alert" hidden></div>
+
+            <form id="form-login" novalidate>
+                <div class="form-group">
+                    <label for="login">Usuário</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="user" class="input-icon"></i>
+                        <input type="text" id="login" name="login" autocomplete="username" autocapitalize="none"
+                               spellcheck="false" placeholder="Ex.: ana.souza">
+                    </div>
+                    <div class="campo-erro"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="senha">Senha</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="lock" class="input-icon"></i>
+                        <input type="password" id="senha" name="senha" autocomplete="current-password">
+                        <button type="button" class="ver-senha" title="Mostrar senha" data-ver="senha">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                    <div class="campo-erro"></div>
+                </div>
+
+                <button type="submit" class="btn-primary-action login-botao">
+                    <i data-lucide="log-in"></i>
+                    <span>Entrar</span>
+                </button>
+            </form>
+            <p class="login-rodape">Esqueceu a senha? Peça ao administrador para criar uma provisória.</p>
+        </section>
+
+        <!-- Trocar senha (obrigatório quando a senha é provisória) -->
+        <section id="etapa-senha" hidden>
+            <h1 id="senha-titulo">Crie a sua senha</h1>
+            <p class="login-texto" id="senha-texto">A sua senha atual é provisória. Escolha uma senha só sua para continuar.</p>
+            <div id="senha-erro" class="modal-erro" role="alert" hidden></div>
+
+            <form id="form-senha" novalidate>
+                <input type="text" name="usuario-oculto" autocomplete="username" hidden>
+
+                <div class="form-group" id="grupo-senha-atual">
+                    <label for="senhaAtual">Senha atual</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="lock" class="input-icon"></i>
+                        <input type="password" id="senhaAtual" name="senhaAtual" autocomplete="current-password">
+                    </div>
+                    <div class="campo-erro"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="novaSenha">Nova senha</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="key-round" class="input-icon"></i>
+                        <input type="password" id="novaSenha" name="novaSenha" autocomplete="new-password" maxlength="72">
+                        <button type="button" class="ver-senha" title="Mostrar senha" data-ver="novaSenha">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                    <div class="campo-erro"></div>
+                    <div class="form-hint">Pelo menos 8 caracteres.</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmar">Repita a nova senha</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="key-round" class="input-icon"></i>
+                        <input type="password" id="confirmar" name="confirmar" autocomplete="new-password" maxlength="72">
+                    </div>
+                    <div class="campo-erro"></div>
+                </div>
+
+                <button type="submit" class="btn-primary-action login-botao">
+                    <i data-lucide="check"></i>
+                    <span>Salvar senha</span>
+                </button>
+            </form>
+            <p class="login-rodape">
+                <a href="index.html" id="link-voltar" hidden>Voltar sem trocar</a>
+                <button type="button" class="link-botao" id="btn-sair">Sair</button>
+            </p>
+        </section>
+    </main>
+
+    <script type="module" src="js/login.js"></script>
+</body>
+</html>
