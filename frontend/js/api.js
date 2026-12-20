@@ -58,3 +58,38 @@ function cabecalhos(corpo) {
   if (token) h.Authorization = `Bearer ${token}`;
   return h;
 }
+
+/**
+ * Baixa um arquivo da API (ex.: planilha do Excel) com o login, e salva no computador.
+ * O nome vem do cabeçalho Content-Disposition; se não vier, usa `nomePadrao`.
+ */
+export async function baixar(caminho, nomePadrao) {
+  let resposta;
+  try {
+    resposta = await fetch(API_URL + caminho, { headers: cabecalhos() });
+  } catch {
+    throw new ErroApi(0, { mensagem: "Não foi possível conectar à API. Confira se o backend está rodando." });
+  }
+  if (!resposta.ok) {
+    let dados = null;
+    try {
+      dados = await resposta.json();
+    } catch {
+      dados = null;
+    }
+    if (resposta.status === 401) {
+      limparSessao();
+      irParaLogin();
+    }
+    throw new ErroApi(resposta.status, dados);
+  }
+  const disposicao = resposta.headers.get("Content-Disposition") ?? "";
+  const nome = /filename="?([^";]+)"?/i.exec(disposicao)?.[1] ?? nomePadrao;
+  const url = URL.createObjectURL(await resposta.blob());
+  const link = Object.assign(document.createElement("a"), { href: url, download: nome });
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return nome;
+}

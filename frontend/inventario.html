@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque Greca - Inventário</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="icon" type="image/jpeg" href="img/logo-greca.jpg">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="app-layout">
+
+    <aside id="menu" data-ativo="inventario"></aside>
+    <script>
+        // Aberto direto do arquivo (file://) o navegador não roda os módulos: sem menu, ícones e dados.
+        if (location.protocol === "file:") {
+            document.addEventListener("DOMContentLoaded", () => document.body.insertAdjacentHTML("afterbegin",
+                "<div class=\"aviso-arquivo\">Esta página foi aberta direto do arquivo e por isso fica sem menu e sem dados. " +
+                "Rode <code>node frontend/servidor.js</code> e abra <a href=\"http://localhost:5500\">http://localhost:5500</a>.</div>"));
+        }
+    </script>
+
+    <main class="main-content">
+
+        <div class="header-actions">
+            <header class="content-header">
+                <h1>Inventário</h1>
+                <p>Conte o que tem fisicamente e digite em "Contado". Ao salvar, o estoque passa a ser o que foi contado e cada diferença fica registrada como ajuste.</p>
+            </header>
+            <button type="button" class="btn-primary-action" id="btn-salvar" disabled>
+                <i data-lucide="clipboard-check"></i>
+                <span>Salvar inventário</span>
+            </button>
+        </div>
+
+        <!-- Resumo da contagem -->
+        <section class="resumo-grid">
+            <div class="resumo-card">
+                <div class="card-icon-wrapper bg-roxo"><i data-lucide="package"></i></div>
+                <div>
+                    <div class="resumo-rotulo">Produtos</div>
+                    <div class="resumo-valor" id="resumo-produtos">—</div>
+                </div>
+            </div>
+            <div class="resumo-card">
+                <div class="card-icon-wrapper bg-verde"><i data-lucide="list-checks"></i></div>
+                <div>
+                    <div class="resumo-rotulo">Contados</div>
+                    <div class="resumo-valor" id="resumo-contados">—</div>
+                </div>
+            </div>
+            <div class="resumo-card">
+                <div class="card-icon-wrapper bg-laranja"><i data-lucide="alert-triangle"></i></div>
+                <div>
+                    <div class="resumo-rotulo">Com diferença</div>
+                    <div class="resumo-valor" id="resumo-diferenca">—</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Motivo, busca e filtro -->
+        <div class="toolbar-card">
+            <div class="search-container input-wrapper" title="Motivo do inventário (vai em todos os ajustes)">
+                <i data-lucide="message-square" class="input-icon"></i>
+                <input type="text" id="motivo" maxlength="255" placeholder="Motivo (ex.: Inventário de dezembro)" aria-label="Motivo do inventário">
+            </div>
+            <div class="search-container input-wrapper">
+                <i data-lucide="search" class="input-icon"></i>
+                <input type="search" id="busca" placeholder="Buscar produto..." aria-label="Buscar">
+            </div>
+            <div class="filtro-status input-wrapper">
+                <i data-lucide="filter" class="input-icon"></i>
+                <select id="filtro" aria-label="Filtrar">
+                    <option value="todos">Todos</option>
+                    <option value="faltam">Faltam contar</option>
+                    <option value="contados">Contados</option>
+                    <option value="diferenca">Com diferença</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th class="num">No sistema</th>
+                        <th class="num">Contado</th>
+                        <th class="num">Diferença</th>
+                        <th class="acoes">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="linhas">
+                    <tr><td colspan="5" class="tabela-vazia">Carregando…</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="inventario-rodape">
+            A contagem fica guardada neste navegador até você salvar ou
+            <button type="button" class="link-botao" id="btn-limpar">limpar a contagem</button>.
+        </p>
+    </main>
+
+    <script type="module" src="js/inventario.js"></script>
+</body>
+</html>

@@ -9,6 +9,7 @@ const PAGINAS = [
   { id: "links", titulo: "Links de Compra", icone: "link", href: "links.html", admin: true },
   { id: "estoque", titulo: "Estoque", icone: "box", href: "estoque.html" },
   { id: "movimentacoes", titulo: "Entradas e Saídas", icone: "arrow-left-right", href: "movimentacoes.html" },
+  { id: "inventario", titulo: "Inventário", icone: "clipboard-check", href: "inventario.html", admin: true },
   { id: "usuarios", titulo: "Usuários", icone: "users", href: "usuarios.html", admin: true },
 ];
 

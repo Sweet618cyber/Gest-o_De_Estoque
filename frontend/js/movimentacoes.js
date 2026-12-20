@@ -1,6 +1,6 @@
 // Tela "Entradas e Saídas": registro geral das movimentações de estoque, com filtros.
 
-import { api } from "./api.js";
+import { api, baixar } from "./api.js";
 import { aoParar, atualizarIcones, avisar, escapar, montarMenu } from "./ui.js";
 
 montarMenu();
@@ -33,10 +33,16 @@ carregar();
 busca.addEventListener("input", aoParar(carregar));
 [tipo, de, ate].forEach((campo) => campo.addEventListener("change", carregar));
 
-async function carregar() {
+/** Filtros atuais da tela (os mesmos vão para a planilha). */
+function filtros() {
   const consulta = new URLSearchParams({ tipo: tipo.value, busca: busca.value.trim() });
   if (de.value) consulta.set("de", de.value);
   if (ate.value) consulta.set("ate", ate.value);
+  return consulta;
+}
+
+async function carregar() {
+  const consulta = filtros();
   try {
     const registros = await api(`/movimentacoes?${consulta}`);
     desenhar(registros);
@@ -77,3 +83,21 @@ function linha(m) {
       <td>${m.observacao ? escapar(m.observacao) : vazio}</td>
     </tr>`;
 }
+
+/* ---------- Exportar para Excel ---------- */
+
+const botaoExportar = document.getElementById("btn-exportar");
+botaoExportar.addEventListener("click", async () => {
+  const texto = botaoExportar.querySelector("span");
+  botaoExportar.disabled = true;
+  texto.textContent = "Gerando planilha…";
+  try {
+    const nome = await baixar(`/movimentacoes/exportar?${filtros()}`, "entradas-e-saidas.xlsx");
+    avisar(`Planilha "${nome}" baixada.`);
+  } catch (erro) {
+    avisar(erro.message, "erro");
+  } finally {
+    botaoExportar.disabled = false;
+    texto.textContent = "Exportar para Excel";
+  }
+});

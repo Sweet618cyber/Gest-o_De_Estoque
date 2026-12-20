@@ -22,10 +22,70 @@
 
     <main class="main-content">
         <header class="content-header com-espaco">
-            <h1>Visão Geral do Sistema</h1>
-            <p>Escolha uma das áreas abaixo para gerenciar a sua operação.</p>
+            <h1 id="saudacao">Visão Geral</h1>
+            <p id="subtitulo">Resumo do estoque.</p>
         </header>
 
+        <!-- Números do mês -->
+        <section class="resumo-grid">
+            <div class="resumo-card">
+                <div class="card-icon-wrapper bg-roxo"><i data-lucide="package"></i></div>
+                <div>
+                    <div class="resumo-rotulo">Produtos ativos</div>
+                    <div class="resumo-valor" id="n-produtos">—</div>
+                </div>
+            </div>
+            <a class="resumo-card resumo-link" href="estoque.html" title="Ver no Estoque">
+                <div class="card-icon-wrapper bg-laranja"><i data-lucide="alert-triangle"></i></div>
+                <div>
+                    <div class="resumo-rotulo">Sem estoque</div>
+                    <div class="resumo-valor" id="n-sem">—</div>
+                </div>
+            </a>
+            <div class="resumo-card">
+                <div class="card-icon-wrapper bg-verde"><i data-lucide="arrow-down-to-line"></i></div>
+                <div>
+                    <div class="resumo-rotulo">Entraram no mês</div>
+                    <div class="resumo-valor" id="n-entradas">—</div>
+                </div>
+            </div>
+            <div class="resumo-card">
+                <div class="card-icon-wrapper bg-azul"><i data-lucide="arrow-up-from-line"></i></div>
+                <div>
+                    <div class="resumo-rotulo">Saíram no mês</div>
+                    <div class="resumo-valor" id="n-saidas">—</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="painel-grid">
+            <div class="painel-card">
+                <div class="painel-card-titulo">
+                    <h2><i data-lucide="shopping-cart"></i> Precisa comprar</h2>
+                    <span class="texto-secundario" id="n-comprar"></span>
+                </div>
+                <ul class="painel-lista" id="lista-comprar"><li class="painel-vazio">Carregando…</li></ul>
+            </div>
+
+            <div class="painel-card">
+                <div class="painel-card-titulo">
+                    <h2><i data-lucide="landmark"></i> Saídas do mês por CC</h2>
+                </div>
+                <ul class="painel-lista" id="lista-cc"><li class="painel-vazio">Carregando…</li></ul>
+            </div>
+        </section>
+
+        <section class="painel-card painel-largo">
+            <div class="painel-card-titulo">
+                <h2><i data-lucide="history"></i> Últimas movimentações</h2>
+                <a href="movimentacoes.html" class="painel-ver-todas">Ver todas <i data-lucide="arrow-right"></i></a>
+            </div>
+            <table class="custom-table painel-tabela">
+                <tbody id="lista-ultimas"><tr><td class="tabela-vazia">Carregando…</td></tr></tbody>
+            </table>
+        </section>
+
+        <h2 class="secao-titulo">Acesso rápido</h2>
         <section class="modules-flex-grid">
             <a href="links.html" class="app-card" data-so-admin>
                 <div class="card-icon-wrapper bg-azul"><i data-lucide="link"></i></div>
@@ -54,6 +114,15 @@
                 <i data-lucide="chevron-right" class="arrow-icon"></i>
             </a>
 
+            <a href="inventario.html" class="app-card" data-so-admin>
+                <div class="card-icon-wrapper bg-azul"><i data-lucide="clipboard-check"></i></div>
+                <div class="card-content">
+                    <h3>Inventário</h3>
+                    <p>Contar o estoque físico e ajustar as diferenças de uma vez.</p>
+                </div>
+                <i data-lucide="chevron-right" class="arrow-icon"></i>
+            </a>
+
             <a href="usuarios.html" class="app-card" data-so-admin>
                 <div class="card-icon-wrapper bg-roxo"><i data-lucide="users"></i></div>
                 <div class="card-content">
@@ -65,10 +134,6 @@
         </section>
     </main>
 
-    <script type="module">
-        import { atualizarIcones, montarMenu } from "./js/ui.js";
-        montarMenu();
-        atualizarIcones();
-    </script>
+    <script type="module" src="js/painel.js"></script>
 </body>
 </html>

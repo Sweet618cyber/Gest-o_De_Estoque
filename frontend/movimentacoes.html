@@ -27,6 +27,10 @@
                 <h1>Entradas e Saídas</h1>
                 <p>Registro de tudo que entrou e saiu do estoque: quando, quanto, para onde, qual CC e quem registrou.</p>
             </header>
+            <button type="button" class="btn-primary-action" id="btn-exportar" title="Baixa os registros do filtro atual em planilha do Excel">
+                <i data-lucide="file-spreadsheet"></i>
+                <span>Exportar para Excel</span>
+            </button>
         </div>
 
         <!-- Resumo do período -->
@@ -66,6 +70,7 @@
                     <option value="todos">Entradas e saídas</option>
                     <option value="entrada">Só entradas</option>
                     <option value="saida">Só saídas</option>
+                    <option value="ajuste">Só ajustes (inventário)</option>
                 </select>
             </div>
             <div class="filtro-data input-wrapper" title="De">
