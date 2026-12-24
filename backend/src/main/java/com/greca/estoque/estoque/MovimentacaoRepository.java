@@ -1,5 +1,6 @@
 package com.greca.estoque.estoque;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.data.domain.Limit;
@@ -36,6 +37,25 @@ public interface MovimentacaoRepository extends JpaRepository<Movimentacao, Long
     List<Movimentacao> buscarPorTipo(@Param("tipo") TipoMovimentacao tipo,
                                      @Param("inicio") LocalDateTime inicio, @Param("fim") LocalDateTime fim,
                                      @Param("termo") String termo, Limit limite);
+
+    /** Soma das quantidades de um tipo no período (saídas vêm negativas). */
+    @Query("""
+            select coalesce(sum(m.quantidade), 0) from Movimentacao m
+            where m.tipo = :tipo and m.criadoEm >= :inicio and m.criadoEm < :fim""")
+    BigDecimal somar(@Param("tipo") TipoMovimentacao tipo, @Param("inicio") LocalDateTime inicio,
+                     @Param("fim") LocalDateTime fim);
+
+    long countByCriadoEmGreaterThanEqualAndCriadoEmLessThan(LocalDateTime inicio, LocalDateTime fim);
+
+    /** Saídas do período por CC: [cc, itens (positivo), nº de saídas], quem mais retirou primeiro. */
+    @Query("""
+            select coalesce(m.centroCusto, '(sem CC)'), -sum(m.quantidade), count(m) from Movimentacao m
+            where m.tipo = com.greca.estoque.estoque.TipoMovimentacao.SAIDA
+              and m.criadoEm >= :inicio and m.criadoEm < :fim
+            group by coalesce(m.centroCusto, '(sem CC)')
+            order by sum(m.quantidade) asc""")
+    List<Object[]> saidasPorCentroDeCusto(@Param("inicio") LocalDateTime inicio, @Param("fim") LocalDateTime fim,
+                                          Limit limite);
 
     @Query("select distinct m.centroCusto from Movimentacao m where m.centroCusto is not null order by m.centroCusto")
     List<String> centrosDeCusto();

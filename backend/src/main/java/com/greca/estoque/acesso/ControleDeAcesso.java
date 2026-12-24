@@ -13,7 +13,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
  * <ul>
  *   <li>Livre: só POST /api/auth/login.</li>
  *   <li>Senha provisória: só deixa ver/trocar a senha e sair, até a pessoa trocar.</li>
- *   <li>Só ADMIN: usuários, cadastro/edição de produtos e ajuste de inventário.</li>
+ *   <li>Só ADMIN: usuários, cadastro/edição de produtos, ajuste e inventário.</li>
  *   <li>Qualquer logado: consultar produtos, entrada, saída e os registros.</li>
  * </ul>
  */
@@ -52,7 +52,8 @@ public class ControleDeAcesso implements HandlerInterceptor {
     private static boolean soAdmin(String caminho, String metodo) {
         return caminho.startsWith("/api/usuarios")
                 || (caminho.startsWith("/api/produtos") && !metodo.equals("GET"))
-                || (caminho.startsWith("/api/estoque/") && caminho.endsWith("/ajuste"));
+                || (caminho.startsWith("/api/estoque/") && caminho.endsWith("/ajuste"))
+                || caminho.startsWith("/api/inventario");
     }
 
     /** "Bearer abc123" → "abc123". */

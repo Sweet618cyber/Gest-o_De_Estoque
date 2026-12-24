@@ -55,6 +55,9 @@ As tabelas são criadas pelo Flyway, com os scripts de `src/main/resources/db/mi
 | POST | `/api/estoque/{produtoId}/ajuste` | `{"saldoContado", "observacao"}` inventário: o saldo passa a ser o contado (motivo obrigatório) |
 | GET | `/api/estoque/{produtoId}/movimentacoes` | Histórico do produto, mais recente primeiro |
 | GET | `/api/movimentacoes?tipo=todos\|entrada\|saida&busca=&de=AAAA-MM-DD&ate=AAAA-MM-DD` | Registro geral de entradas e saídas (até 500, mais recentes primeiro) |
+| GET | `/api/painel` | Tela inicial: produtos ativos, sem estoque (até 8, com link de compra), entradas e saídas do mês, top 5 CCs do mês e as 8 últimas movimentações |
+| POST | `/api/inventario` | `{"observacao", "itens": [{"produtoId", "saldoContado", "saldoNaTela"}]}` contagem de vários produtos de uma vez (tudo ou nada); só os com diferença viram ajuste. Recusa se o estoque mudou durante a contagem. Só ADMIN |
+| GET | `/api/movimentacoes/exportar?tipo=&busca=&de=&ate=` | Mesmos filtros, em planilha do Excel (.xlsx) com 3 abas: registros, saídas por CC e informações do relatório (até 50.000 linhas) |
 | GET | `/api/movimentacoes/sugestoes` | CCs e destinos já usados (para sugerir no formulário) |
 | POST | `/api/auth/login` | `{"login", "senha"}` → `{"token" (JWT), "usuario"}`. Único endpoint sem login |
 | POST | `/api/auth/logout` | Sai: invalida os JWT deste usuário |

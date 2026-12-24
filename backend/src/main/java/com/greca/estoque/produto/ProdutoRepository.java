@@ -1,6 +1,8 @@
 package com.greca.estoque.produto;
 
+import java.math.BigDecimal;
 import java.util.List;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -26,6 +28,13 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
                    or lower(coalesce(p.categoria, '')) like :termo)
             order by p.nome""")
     List<Produto> buscarPorStatus(@Param("termo") String termo, @Param("ativo") boolean ativo);
+
+    long countByAtivoTrue();
+
+    long countByAtivoTrueAndSaldoLessThanEqual(BigDecimal saldo);
+
+    /** Painel: produtos ativos sem estoque (saldo <= 0), em ordem de nome. */
+    List<Produto> findByAtivoTrueAndSaldoLessThanEqualOrderByNomeAsc(BigDecimal saldo, Limit limite);
 
     @Query("select distinct p.categoria from Produto p where p.categoria is not null order by p.categoria")
     List<String> listarCategorias();

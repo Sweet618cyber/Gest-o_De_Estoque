@@ -174,6 +174,8 @@ class ApiAcessoTest {
         como(colab, post(estoque + "/ajuste"), "{\"saldoContado\": 9, \"observacao\": \"x\"}")
                 .andExpect(status().isForbidden());
         como(colab, get("/api/usuarios"), null).andExpect(status().isForbidden());
+        como(colab, post("/api/inventario"), "{\"observacao\": \"x\", \"itens\": []}")
+                .andExpect(status().isForbidden());
     }
 
     @Test

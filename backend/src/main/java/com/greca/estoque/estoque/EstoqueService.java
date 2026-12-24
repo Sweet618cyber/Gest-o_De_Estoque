@@ -8,7 +8,10 @@ import com.greca.estoque.shared.RegraNegocioException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +26,9 @@ public class EstoqueService {
 
     /** A tela de registros mostra no máximo isso; para ver mais antigos, filtre por período. */
     static final Limit LIMITE_REGISTROS = Limit.of(500);
+
+    /** A planilha do Excel leva até isso de linhas. */
+    static final Limit LIMITE_EXPORTACAO = Limit.of(50_000);
 
     private final ProdutoRepository produtos;
     private final MovimentacaoRepository movimentacoes;
@@ -81,10 +87,67 @@ public class EstoqueService {
     }
 
     /**
+     * Inventário: aplica a contagem de vários produtos de uma vez (tudo ou nada).
+     * Só os que têm diferença viram ajuste; o resto fica só como conferido.
+     */
+    @Transactional
+    public Inventario.Resultado inventario(Inventario.Request req, String responsavel) {
+        Set<Long> vistos = new HashSet<>();
+        List<String> mudaram = new ArrayList<>();
+        List<Produto> contados = new ArrayList<>();
+        for (Inventario.Item item : req.itens()) {
+            if (!vistos.add(item.produtoId())) {
+                throw new RegraNegocioException("itens", "O mesmo produto apareceu duas vezes na contagem");
+            }
+            Produto produto = produtoAtivo(item.produtoId());
+            if (produto.getSaldo().compareTo(item.saldoNaTela()) != 0) {
+                mudaram.add(produto.getNome() + " (era " + inteiro(item.saldoNaTela()) + ", agora "
+                        + inteiro(produto.getSaldo()) + ")");
+            }
+            contados.add(produto);
+        }
+        if (!mudaram.isEmpty()) {
+            throw new RegraNegocioException("itens", "O estoque mudou enquanto você contava: "
+                    + String.join(", ", mudaram) + ". Recarregue a tela e confira esses produtos de novo");
+        }
+
+        String motivo = req.observacao().trim();
+        List<Inventario.Ajustado> ajustados = new ArrayList<>();
+        for (int i = 0; i < contados.size(); i++) {
+            Produto produto = contados.get(i);
+            BigDecimal contado = req.itens().get(i).saldoContado();
+            BigDecimal antes = produto.getSaldo();
+            BigDecimal diferenca = contado.subtract(antes);
+            if (diferenca.signum() == 0) {
+                continue;
+            }
+            produto.ajustarSaldo(contado);
+            registrar(produto, TipoMovimentacao.AJUSTE, diferenca, null, motivo, responsavel);
+            ajustados.add(new Inventario.Ajustado(produto.getId(), produto.getCodigo(), produto.getNome(),
+                    antes, contado, diferenca));
+        }
+        return new Inventario.Resultado(contados.size(), ajustados);
+    }
+
+    private static String inteiro(BigDecimal valor) {
+        return valor.stripTrailingZeros().toPlainString();
+    }
+
+    /**
      * Registro geral de entradas e saídas de todos os produtos, mais recentes primeiro.
      * {@code tipo} nulo = todos; {@code busca} procura em produto, destino, CC e responsável.
      */
     public List<MovimentacaoResponse> registros(TipoMovimentacao tipo, String busca, LocalDate de, LocalDate ate) {
+        return registros(tipo, busca, de, ate, LIMITE_REGISTROS);
+    }
+
+    /** Mesmos filtros da tela, para a planilha do Excel (com limite bem maior). */
+    public List<MovimentacaoResponse> paraExportar(TipoMovimentacao tipo, String busca, LocalDate de, LocalDate ate) {
+        return registros(tipo, busca, de, ate, LIMITE_EXPORTACAO);
+    }
+
+    private List<MovimentacaoResponse> registros(TipoMovimentacao tipo, String busca, LocalDate de, LocalDate ate,
+                                                 Limit limite) {
         LocalDateTime inicio = (de != null ? de : LocalDate.of(1900, 1, 1)).atStartOfDay();
         LocalDateTime fim = (ate != null ? ate : LocalDate.of(9999, 12, 30)).plusDays(1).atStartOfDay();
         if (!fim.isAfter(inicio)) {
@@ -92,8 +155,8 @@ public class EstoqueService {
         }
         String termo = FiltroStatus.padraoBusca(busca);
         List<Movimentacao> lista = tipo == null
-                ? movimentacoes.buscar(inicio, fim, termo, LIMITE_REGISTROS)
-                : movimentacoes.buscarPorTipo(tipo, inicio, fim, termo, LIMITE_REGISTROS);
+                ? movimentacoes.buscar(inicio, fim, termo, limite)
+                : movimentacoes.buscarPorTipo(tipo, inicio, fim, termo, limite);
         return lista.stream().map(MovimentacaoResponse::de).toList();
     }
 
